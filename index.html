@@ -1,0 +1,2126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bryan &amp; Jerlyn — Wedding Guest Table Finder</title>
+  <style>
+    :root {
+      --bg-top: #eee6f7;
+      --bg-bottom: #e6eef7;
+      --card: #ffffff;
+      --lilac-mid: #9a7bbe;
+      --lilac-dark: #5f4582;
+      --lilac-soft: #f4effa;
+      --blue-mid: #6b8eb8;
+      --blue-dark: #38587a;
+      --blue-soft: #eef4fa;
+      --gold-light: #f0dba5;
+      --gold-mid: #d4b26a;
+      --text-main: #282436;
+      --text-muted: #68627a;
+      --border: #dfd8eb;
+      --arrived-card-bg: #f3effb;
+      --arrived-card-border: #b39cd4;
+      --arrived-pill-bg: #e8dff7;
+      --arrived-text: #563b7a;
+      --arrived-box: #6d4c99;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--lilac-dark) 0%, var(--blue-dark) 100%);
+      color: #ffffff;
+      padding: 18px 16px 16px;
+      text-align: center;
+      box-shadow: 0 3px 12px rgba(56, 88, 122, 0.22);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold-mid) 0%, var(--gold-light) 50%, var(--gold-mid) 100%);
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.38rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .header p {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      opacity: 0.92;
+    }
+
+    .viewer-tip {
+      display: none;
+      background: #fff8e6;
+      color: #5c4300;
+      text-align: center;
+      font-size: 0.8rem;
+      line-height: 1.35;
+      padding: 7px 12px;
+      border-bottom: 1px solid #f0dc9c;
+    }
+
+    body.no-js .viewer-tip {
+      display: block;
+    }
+
+    .controls {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px 8px;
+    }
+
+    .search-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 13px 40px 13px 14px;
+      font-size: 1rem;
+      border: 2px solid var(--lilac-mid);
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--text-main);
+      outline: none;
+      box-shadow: 0 2px 6px rgba(95, 69, 130, 0.08);
+    }
+
+    .search-box input:focus {
+      border-color: var(--blue-dark);
+      box-shadow: 0 0 0 3px rgba(107, 142, 184, 0.22);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #e8e2f2;
+      color: var(--lilac-dark);
+      border: none;
+      border-radius: 50%;
+      width: 26px;
+      height: 26px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 9px;
+      align-items: center;
+    }
+
+    .filter-row select {
+      flex: 1;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding: 6px 10px;
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 10px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .count-badge {
+      background: var(--lilac-soft);
+      color: var(--lilac-dark);
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .checkin-summary {
+      color: var(--blue-dark);
+    }
+
+    .guest-list {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 6px 14px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .guest-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(40, 36, 54, 0.04);
+      transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .guest-card.hidden {
+      display: none !important;
+    }
+
+    .guest-card.checked-in,
+    .guest-card:has(.checkin-box:checked) {
+      background: var(--arrived-card-bg);
+      border-color: var(--arrived-card-border);
+    }
+
+    body.search-active .guest-card {
+      border-color: var(--blue-mid);
+      box-shadow: 0 3px 10px rgba(56, 88, 122, 0.09);
+    }
+
+    .guest-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .guest-name {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .guest-nicknames {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .table-pill {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      border: 1px solid #cddced;
+      transition: all 0.15s ease;
+    }
+
+    .table-pill.head-table {
+      background: var(--lilac-soft);
+      color: var(--lilac-dark);
+      border-color: #d6c5eb;
+    }
+
+    body.search-active .table-pill {
+      margin-top: 7px;
+      padding: 5px 12px;
+      border-radius: 9px;
+      font-size: 1.04rem;
+      font-weight: 800;
+      background: #e1ecf8;
+      color: var(--blue-dark);
+      border: 1.5px solid var(--blue-mid);
+      box-shadow: 0 1px 4px rgba(56, 88, 122, 0.12);
+    }
+
+    body.search-active .table-pill.head-table {
+      font-size: 0.98rem;
+      background: #ede3fa;
+      color: var(--lilac-dark);
+      border: 1.5px solid var(--lilac-mid);
+    }
+
+    .checkin-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #faf8fd;
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .guest-card.checked-in .checkin-label,
+    .guest-card:has(.checkin-box:checked) .checkin-label {
+      background: var(--arrived-pill-bg);
+      border-color: var(--arrived-card-border);
+    }
+
+    .checkin-box {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 21px;
+      height: 21px;
+      margin: 0;
+      border: 2px solid var(--lilac-mid);
+      border-radius: 6px;
+      background: #ffffff;
+      display: grid;
+      place-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .checkin-box::before {
+      content: "";
+      width: 11px;
+      height: 11px;
+      transform: scale(0);
+      transition: transform 0.12s ease-in-out;
+      background-color: #ffffff;
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+    }
+
+    .checkin-box:checked {
+      background: var(--arrived-box);
+      border-color: var(--arrived-box);
+    }
+
+    .checkin-box:checked::before {
+      transform: scale(1);
+    }
+
+    .checkin-text {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--blue-dark);
+    }
+
+    .guest-card.checked-in .checkin-text,
+    .guest-card:has(.checkin-box:checked) .checkin-text {
+      color: var(--arrived-text);
+    }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 14px;
+      border: 1px dashed var(--border);
+    }
+
+    body:has(#tableFilter option[value="head"]:checked) .guest-card:not([data-table="head"]) { display: none; }
+    body:has(#tableFilter option[value="table1"]:checked) .guest-card:not([data-table="table1"]) { display: none; }
+    body:has(#tableFilter option[value="table2"]:checked) .guest-card:not([data-table="table2"]) { display: none; }
+    body:has(#tableFilter option[value="table3"]:checked) .guest-card:not([data-table="table3"]) { display: none; }
+    body:has(#tableFilter option[value="table4"]:checked) .guest-card:not([data-table="table4"]) { display: none; }
+    body:has(#tableFilter option[value="table5"]:checked) .guest-card:not([data-table="table5"]) { display: none; }
+    body:has(#tableFilter option[value="table6"]:checked) .guest-card:not([data-table="table6"]) { display: none; }
+    body:has(#tableFilter option[value="table7"]:checked) .guest-card:not([data-table="table7"]) { display: none; }
+    body:has(#tableFilter option[value="table8"]:checked) .guest-card:not([data-table="table8"]) { display: none; }
+    body:has(#tableFilter option[value="table9"]:checked) .guest-card:not([data-table="table9"]) { display: none; }
+    body:has(#tableFilter option[value="table10"]:checked) .guest-card:not([data-table="table10"]) { display: none; }
+    body:has(#tableFilter option[value="table11"]:checked) .guest-card:not([data-table="table11"]) { display: none; }
+    body:has(#tableFilter option[value="table12"]:checked) .guest-card:not([data-table="table12"]) { display: none; }
+    body:has(#tableFilter option[value="table13"]:checked) .guest-card:not([data-table="table13"]) { display: none; }
+    body:has(#tableFilter option[value="table14"]:checked) .guest-card:not([data-table="table14"]) { display: none; }
+  </style>
+</head>
+<body class="no-js">
+
+  <div class="header">
+    <h1>Bryan &amp; Jerlyn</h1>
+    <p>Wedding Guest Table Finder • Dec 28, 2026</p>
+  </div>
+
+  <div class="viewer-tip">
+    <strong>Tip for offline search:</strong> If typing does not filter, tap <strong>⋮ &rarr; Open with Chrome</strong> (or open via your browser) so live name search is enabled.
+  </div>
+
+  <div class="controls">
+    <div class="search-box">
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="Search surname, first name, or nickname..."
+        autocomplete="off"
+        autocorrect="off"
+        spellcheck="false"
+      />
+      <button id="clearBtn" class="clear-btn" type="button" aria-label="Clear search">×</button>
+    </div>
+
+    <div class="filter-row">
+      <select id="tableFilter" aria-label="Filter by table">
+        <option value="ALL">All Tables (141 Guests)</option>
+        <option value="head">Couple / Head Table</option>
+        <option value="table1">Table 1</option>
+        <option value="table2">Table 2</option>
+        <option value="table3">Table 3</option>
+        <option value="table4">Table 4</option>
+        <option value="table5">Table 5</option>
+        <option value="table6">Table 6</option>
+        <option value="table7">Table 7</option>
+        <option value="table8">Table 8</option>
+        <option value="table9">Table 9</option>
+        <option value="table10">Table 10</option>
+        <option value="table11">Table 11</option>
+        <option value="table12">Table 12</option>
+        <option value="table13">Table 13</option>
+        <option value="table14">Table 14</option>
+      </select>
+    </div>
+
+    <div class="stats-bar">
+      <span id="countBadge" class="count-badge">141 guests</span>
+      <span id="checkinSummary" class="checkin-summary">Checked in: 0 / 141</span>
+    </div>
+  </div>
+
+  <div id="guestList" class="guest-list">
+<div class="guest-card" data-idx="0" data-table="table1" data-search="abilionar, emilio table 1">
+  <div class="guest-info">
+    <div class="guest-name">Abilionar, Emilio</div>
+    
+    <span class="table-pill">Table 1</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="1" data-table="table13" data-search="acuña, jeneson son table 13">
+  <div class="guest-info">
+    <div class="guest-name">Acuña, Jeneson</div>
+    <div class="guest-nicknames">AKA: Son</div>
+    <span class="table-pill">Table 13</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="2" data-table="table13" data-search="acuña, josephine yeng, ying table 13">
+  <div class="guest-info">
+    <div class="guest-name">Acuña, Josephine</div>
+    <div class="guest-nicknames">AKA: Yeng, Ying</div>
+    <span class="table-pill">Table 13</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="3" data-table="table5" data-search="ala, angela table 5">
+  <div class="guest-info">
+    <div class="guest-name">Ala, Angela</div>
+    
+    <span class="table-pill">Table 5</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="4" data-table="table4" data-search="alaurin, kath table 4">
+  <div class="guest-info">
+    <div class="guest-name">Alaurin, Kath</div>
+    
+    <span class="table-pill">Table 4</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="5" data-table="table5" data-search="alaurin, rene table 5">
+  <div class="guest-info">
+    <div class="guest-name">Alaurin, Rene</div>
+    
+    <span class="table-pill">Table 5</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="6" data-table="table10" data-search="alejo, amor table 10">
+  <div class="guest-info">
+    <div class="guest-name">Alejo, Amor</div>
+    
+    <span class="table-pill">Table 10</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="7" data-table="table2" data-search="alilita, arlene table 2">
+  <div class="guest-info">
+    <div class="guest-name">Alilita, Arlene</div>
+    
+    <span class="table-pill">Table 2</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="8" data-table="table3" data-search="alilita, jasmen jasmen table 3">
+  <div class="guest-info">
+    <div class="guest-name">Alilita, Jasmen</div>
+    <div class="guest-nicknames">AKA: Jasmen</div>
+    <span class="table-pill">Table 3</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="9" data-table="table2" data-search="alilita, jeraldine dindin table 2">
+  <div class="guest-info">
+    <div class="guest-name">Alilita, Jeraldine</div>
+    <div class="guest-nicknames">AKA: Dindin</div>
+    <span class="table-pill">Table 2</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="10" data-table="head" data-search="alilita, jerlyn couple / head table">
+  <div class="guest-info">
+    <div class="guest-name">Alilita, Jerlyn</div>
+    
+    <span class="table-pill head-table">Couple / Head Table</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="11" data-table="table2" data-search="alilita, jerome table 2">
+  <div class="guest-info">
+    <div class="guest-name">Alilita, Jerome</div>
+    
+    <span class="table-pill">Table 2</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="12" data-table="table2" data-search="alilita, rogelio table 2">
+  <div class="guest-info">
+    <div class="guest-name">Alilita, Rogelio</div>
+    
+    <span class="table-pill">Table 2</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="13" data-table="table2" data-search="alilita, ryutaro ryu, ru table 2">
+  <div class="guest-info">
+    <div class="guest-name">Alilita, Ryutaro</div>
+    <div class="guest-nicknames">AKA: Ryu, Ru</div>
+    <span class="table-pill">Table 2</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="14" data-table="table3" data-search="aliyah table 3">
+  <div class="guest-info">
+    <div class="guest-name">Aliyah</div>
+    
+    <span class="table-pill">Table 3</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="15" data-table="table13" data-search="ante, gilbert bert table 13">
+  <div class="guest-info">
+    <div class="guest-name">Ante, Gilbert</div>
+    <div class="guest-nicknames">AKA: Bert</div>
+    <span class="table-pill">Table 13</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="16" data-table="table13" data-search="ante, gina table 13">
+  <div class="guest-info">
+    <div class="guest-name">Ante, Gina</div>
+    
+    <span class="table-pill">Table 13</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="17" data-table="table3" data-search="antones, kisha table 3">
+  <div class="guest-info">
+    <div class="guest-name">Antones, Kisha</div>
+    
+    <span class="table-pill">Table 3</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="18" data-table="table4" data-search="apodaca, flor flor table 4">
+  <div class="guest-info">
+    <div class="guest-name">Apodaca, Flor</div>
+    <div class="guest-nicknames">AKA: Flor</div>
+    <span class="table-pill">Table 4</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="19" data-table="table4" data-search="apodaca, matthew jun, junlee table 4">
+  <div class="guest-info">
+    <div class="guest-name">Apodaca, Matthew</div>
+    <div class="guest-nicknames">AKA: Jun, Junlee</div>
+    <span class="table-pill">Table 4</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="20" data-table="table14" data-search="arcos, ana mae may, ana may table 14">
+  <div class="guest-info">
+    <div class="guest-name">Arcos, Ana Mae</div>
+    <div class="guest-nicknames">AKA: May, Ana May</div>
+    <span class="table-pill">Table 14</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="21" data-table="table7" data-search="arcos, araceli cely table 7">
+  <div class="guest-info">
+    <div class="guest-name">Arcos, Araceli</div>
+    <div class="guest-nicknames">AKA: Cely</div>
+    <span class="table-pill">Table 7</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="22" data-table="table14" data-search="arcos, gerson yob table 14">
+  <div class="guest-info">
+    <div class="guest-name">Arcos, Gerson</div>
+    <div class="guest-nicknames">AKA: Yob</div>
+    <span class="table-pill">Table 14</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="23" data-table="table8" data-search="arevalo, armando manding table 8">
+  <div class="guest-info">
+    <div class="guest-name">Arevalo, Armando</div>
+    <div class="guest-nicknames">AKA: Manding</div>
+    <span class="table-pill">Table 8</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="24" data-table="table3" data-search="azures, nikko niko table 3">
+  <div class="guest-info">
+    <div class="guest-name">Azures, Nikko</div>
+    <div class="guest-nicknames">AKA: Niko</div>
+    <span class="table-pill">Table 3</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="25" data-table="table10" data-search="barrun, clarinda caling table 10">
+  <div class="guest-info">
+    <div class="guest-name">Barrun, Clarinda</div>
+    <div class="guest-nicknames">AKA: Caling</div>
+    <span class="table-pill">Table 10</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="26" data-table="table8" data-search="barrun, cristine tintin, tin table 8">
+  <div class="guest-info">
+    <div class="guest-name">Barrun, Cristine</div>
+    <div class="guest-nicknames">AKA: Tintin, Tin</div>
+    <span class="table-pill">Table 8</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="27" data-table="table10" data-search="barrun, gav gab, gabin, gavin table 10">
+  <div class="guest-info">
+    <div class="guest-name">Barrun, Gav</div>
+    <div class="guest-nicknames">AKA: Gab, Gabin, Gavin</div>
+    <span class="table-pill">Table 10</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="28" data-table="table10" data-search="barrun, jeminalie jem table 10">
+  <div class="guest-info">
+    <div class="guest-name">Barrun, Jeminalie</div>
+    <div class="guest-nicknames">AKA: Jem</div>
+    <span class="table-pill">Table 10</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="29" data-table="table8" data-search="barrun, rainhnard rb table 8">
+  <div class="guest-info">
+    <div class="guest-name">Barrun, Rainhnard</div>
+    <div class="guest-nicknames">AKA: RB</div>
+    <span class="table-pill">Table 8</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="30" data-table="table10" data-search="barrun, raymart macky, maki table 10">
+  <div class="guest-info">
+    <div class="guest-name">Barrun, Raymart</div>
+    <div class="guest-nicknames">AKA: Macky, Maki</div>
+    <span class="table-pill">Table 10</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="31" data-table="table10" data-search="barrun, shaira shai table 10">
+  <div class="guest-info">
+    <div class="guest-name">Barrun, Shaira</div>
+    <div class="guest-nicknames">AKA: Shai</div>
+    <span class="table-pill">Table 10</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="32" data-table="table8" data-search="barrun, suvi subi table 8">
+  <div class="guest-info">
+    <div class="guest-name">Barrun, Suvi</div>
+    <div class="guest-nicknames">AKA: Subi</div>
+    <span class="table-pill">Table 8</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="33" data-table="table13" data-search="benosa, kc kc, kz table 13">
+  <div class="guest-info">
+    <div class="guest-name">Benosa, Kc</div>
+    <div class="guest-nicknames">AKA: KC, KZ</div>
+    <span class="table-pill">Table 13</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="34" data-table="table9" data-search="benosa, ning table 9">
+  <div class="guest-info">
+    <div class="guest-name">Benosa, Ning</div>
+    
+    <span class="table-pill">Table 9</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="35" data-table="table13" data-search="benosa, raymond onchi, onchie table 13">
+  <div class="guest-info">
+    <div class="guest-name">Benosa, Raymond</div>
+    <div class="guest-nicknames">AKA: Onchi, Onchie</div>
+    <span class="table-pill">Table 13</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="36" data-table="table10" data-search="bora, sheena table 10">
+  <div class="guest-info">
+    <div class="guest-name">Bora, Sheena</div>
+    
+    <span class="table-pill">Table 10</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="37" data-table="table7" data-search="bornilla, myrna myr table 7">
+  <div class="guest-info">
+    <div class="guest-name">Bornilla, Myrna</div>
+    <div class="guest-nicknames">AKA: Myr</div>
+    <span class="table-pill">Table 7</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="38" data-table="table6" data-search="cabintoy, rowena weng table 6">
+  <div class="guest-info">
+    <div class="guest-name">Cabintoy, Rowena</div>
+    <div class="guest-nicknames">AKA: Weng</div>
+    <span class="table-pill">Table 6</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="39" data-table="table5" data-search="cartalaba, armida table 5">
+  <div class="guest-info">
+    <div class="guest-name">Cartalaba, Armida</div>
+    
+    <span class="table-pill">Table 5</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="40" data-table="table5" data-search="cartalaba, estrella table 5">
+  <div class="guest-info">
+    <div class="guest-name">Cartalaba, Estrella</div>
+    
+    <span class="table-pill">Table 5</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="41" data-table="table5" data-search="cartalaba, jem table 5">
+  <div class="guest-info">
+    <div class="guest-name">Cartalaba, Jem</div>
+    
+    <span class="table-pill">Table 5</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="42" data-table="table6" data-search="cartalaba, nicole table 6">
+  <div class="guest-info">
+    <div class="guest-name">Cartalaba, Nicole</div>
+    
+    <span class="table-pill">Table 6</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="43" data-table="table11" data-search="cells, felimon mon table 11">
+  <div class="guest-info">
+    <div class="guest-name">Cells, Felimon</div>
+    <div class="guest-nicknames">AKA: Mon</div>
+    <span class="table-pill">Table 11</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="44" data-table="table11" data-search="cells, malou lou table 11">
+  <div class="guest-info">
+    <div class="guest-name">Cells, Malou</div>
+    <div class="guest-nicknames">AKA: Lou</div>
+    <span class="table-pill">Table 11</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="45" data-table="table2" data-search="cimanes, abigail abby table 2">
+  <div class="guest-info">
+    <div class="guest-name">Cimanes, Abigail</div>
+    <div class="guest-nicknames">AKA: Abby</div>
+    <span class="table-pill">Table 2</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="46" data-table="table9" data-search="cimanes, cristina tin table 9">
+  <div class="guest-info">
+    <div class="guest-name">Cimanes, Cristina</div>
+    <div class="guest-nicknames">AKA: Tin</div>
+    <span class="table-pill">Table 9</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="47" data-table="table9" data-search="cimanes, eddah table 9">
+  <div class="guest-info">
+    <div class="guest-name">Cimanes, Eddah</div>
+    
+    <span class="table-pill">Table 9</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="48" data-table="table9" data-search="cimanes, japeth table 9">
+  <div class="guest-info">
+    <div class="guest-name">Cimanes, Japeth</div>
+    
+    <span class="table-pill">Table 9</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="49" data-table="table9" data-search="cimanes, joni table 9">
+  <div class="guest-info">
+    <div class="guest-name">Cimanes, Joni</div>
+    
+    <span class="table-pill">Table 9</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="50" data-table="table2" data-search="cimanes, jowie table 2">
+  <div class="guest-info">
+    <div class="guest-name">Cimanes, Jowie</div>
+    
+    <span class="table-pill">Table 2</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="51" data-table="table9" data-search="cimanes, wilma table 9">
+  <div class="guest-info">
+    <div class="guest-name">Cimanes, Wilma</div>
+    
+    <span class="table-pill">Table 9</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="52" data-table="table5" data-search="daet, clarence jade table 5">
+  <div class="guest-info">
+    <div class="guest-name">Daet, Clarence Jade</div>
+    
+    <span class="table-pill">Table 5</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="53" data-table="table10" data-search="dawal, vida table 10">
+  <div class="guest-info">
+    <div class="guest-name">Dawal, Vida</div>
+    
+    <span class="table-pill">Table 10</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="54" data-table="table9" data-search="dioneda, arnel table 9">
+  <div class="guest-info">
+    <div class="guest-name">Dioneda, Arnel</div>
+    
+    <span class="table-pill">Table 9</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="55" data-table="table9" data-search="dioneda, joan table 9">
+  <div class="guest-info">
+    <div class="guest-name">Dioneda, Joan</div>
+    
+    <span class="table-pill">Table 9</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="56" data-table="table6" data-search="domingo, andrea table 6">
+  <div class="guest-info">
+    <div class="guest-name">Domingo, Andrea</div>
+    
+    <span class="table-pill">Table 6</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="57" data-table="table3" data-search="domingo, rain table 3">
+  <div class="guest-info">
+    <div class="guest-name">Domingo, Rain</div>
+    
+    <span class="table-pill">Table 3</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="58" data-table="table8" data-search="espehaug, cynthia table 8">
+  <div class="guest-info">
+    <div class="guest-name">Espehaug, Cynthia</div>
+    
+    <span class="table-pill">Table 8</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="59" data-table="table8" data-search="espehaug, efraim ef table 8">
+  <div class="guest-info">
+    <div class="guest-name">Espehaug, Efraim</div>
+    <div class="guest-nicknames">AKA: Ef</div>
+    <span class="table-pill">Table 8</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="60" data-table="table8" data-search="espehaug, john arild yan table 8">
+  <div class="guest-info">
+    <div class="guest-name">Espehaug, John Arild</div>
+    <div class="guest-nicknames">AKA: Yan</div>
+    <span class="table-pill">Table 8</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="61" data-table="table4" data-search="eusebio, alex table 4">
+  <div class="guest-info">
+    <div class="guest-name">Eusebio, Alex</div>
+    
+    <span class="table-pill">Table 4</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="62" data-table="table4" data-search="eusebio, prescilla prescy, presi table 4">
+  <div class="guest-info">
+    <div class="guest-name">Eusebio, Prescilla</div>
+    <div class="guest-nicknames">AKA: Prescy, Presi</div>
+    <span class="table-pill">Table 4</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="63" data-table="table3" data-search="furing, janrey table 3">
+  <div class="guest-info">
+    <div class="guest-name">Furing, Janrey</div>
+    
+    <span class="table-pill">Table 3</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="64" data-table="table1" data-search="galicia, ethan etan table 1">
+  <div class="guest-info">
+    <div class="guest-name">Galicia, Ethan</div>
+    <div class="guest-nicknames">AKA: Etan</div>
+    <span class="table-pill">Table 1</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="65" data-table="table1" data-search="galicia, jeshiah table 1">
+  <div class="guest-info">
+    <div class="guest-name">Galicia, Jeshiah</div>
+    
+    <span class="table-pill">Table 1</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="66" data-table="table1" data-search="galicia, jilian table 1">
+  <div class="guest-info">
+    <div class="guest-name">Galicia, Jilian</div>
+    
+    <span class="table-pill">Table 1</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="67" data-table="table1" data-search="galicia, richard table 1">
+  <div class="guest-info">
+    <div class="guest-name">Galicia, Richard</div>
+    
+    <span class="table-pill">Table 1</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="68" data-table="table12" data-search="gelle, lodana table 12">
+  <div class="guest-info">
+    <div class="guest-name">Gelle, Lodana</div>
+    
+    <span class="table-pill">Table 12</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="69" data-table="table8" data-search="gillego, nancy table 8">
+  <div class="guest-info">
+    <div class="guest-name">Gillego, Nancy</div>
+    
+    <span class="table-pill">Table 8</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="70" data-table="table4" data-search="lara, rica table 4">
+  <div class="guest-info">
+    <div class="guest-name">Lara, Rica</div>
+    
+    <span class="table-pill">Table 4</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="71" data-table="table6" data-search="lara, rina table 6">
+  <div class="guest-info">
+    <div class="guest-name">Lara, Rina</div>
+    
+    <span class="table-pill">Table 6</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="72" data-table="table6" data-search="lara, rose table 6">
+  <div class="guest-info">
+    <div class="guest-name">Lara, Rose</div>
+    
+    <span class="table-pill">Table 6</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="73" data-table="table7" data-search="lim, jin leah jean, jean lea table 7">
+  <div class="guest-info">
+    <div class="guest-name">Lim, Jin Leah</div>
+    <div class="guest-nicknames">AKA: Jean, Jean Lea</div>
+    <span class="table-pill">Table 7</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="74" data-table="table7" data-search="lim, noy table 7">
+  <div class="guest-info">
+    <div class="guest-name">Lim, Noy</div>
+    
+    <span class="table-pill">Table 7</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="75" data-table="table12" data-search="lirio, russell table 12">
+  <div class="guest-info">
+    <div class="guest-name">Lirio, Russell</div>
+    
+    <span class="table-pill">Table 12</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="76" data-table="table3" data-search="loquinario, eugene table 3">
+  <div class="guest-info">
+    <div class="guest-name">Loquinario, Eugene</div>
+    
+    <span class="table-pill">Table 3</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="77" data-table="table12" data-search="loquinario, jem table 12">
+  <div class="guest-info">
+    <div class="guest-name">Loquinario, Jem</div>
+    
+    <span class="table-pill">Table 12</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="78" data-table="table11" data-search="loquinario, lilibeth table 11">
+  <div class="guest-info">
+    <div class="guest-name">Loquinario, Lilibeth</div>
+    
+    <span class="table-pill">Table 11</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="79" data-table="table11" data-search="loquinario, rey table 11">
+  <div class="guest-info">
+    <div class="guest-name">Loquinario, Rey</div>
+    
+    <span class="table-pill">Table 11</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="80" data-table="table12" data-search="loquinario, rico table 12">
+  <div class="guest-info">
+    <div class="guest-name">Loquinario, Rico</div>
+    
+    <span class="table-pill">Table 12</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="81" data-table="table6" data-search="loquinario, rose table 6">
+  <div class="guest-info">
+    <div class="guest-name">Loquinario, Rose</div>
+    
+    <span class="table-pill">Table 6</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="82" data-table="table12" data-search="macasinag, angel table 12">
+  <div class="guest-info">
+    <div class="guest-name">Macasinag, Angel</div>
+    
+    <span class="table-pill">Table 12</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="83" data-table="table12" data-search="macasinag, zhe ze table 12">
+  <div class="guest-info">
+    <div class="guest-name">Macasinag, Zhe</div>
+    <div class="guest-nicknames">AKA: Ze</div>
+    <span class="table-pill">Table 12</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="84" data-table="table4" data-search="madara, lina table 4">
+  <div class="guest-info">
+    <div class="guest-name">Madara, Lina</div>
+    
+    <span class="table-pill">Table 4</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="85" data-table="table5" data-search="madara, tessie table 5">
+  <div class="guest-info">
+    <div class="guest-name">Madara, Tessie</div>
+    
+    <span class="table-pill">Table 5</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="86" data-table="table14" data-search="magdaong, andy table 14">
+  <div class="guest-info">
+    <div class="guest-name">Magdaong, Andy</div>
+    
+    <span class="table-pill">Table 14</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="87" data-table="table14" data-search="magdaong, nerissa table 14">
+  <div class="guest-info">
+    <div class="guest-name">Magdaong, Nerissa</div>
+    
+    <span class="table-pill">Table 14</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="88" data-table="table10" data-search="mandane, joijan table 10">
+  <div class="guest-info">
+    <div class="guest-name">Mandane, Joijan</div>
+    
+    <span class="table-pill">Table 10</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="89" data-table="table10" data-search="mandane, maxine table 10">
+  <div class="guest-info">
+    <div class="guest-name">Mandane, Maxine</div>
+    
+    <span class="table-pill">Table 10</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="90" data-table="table4" data-search="mandane, vince table 4">
+  <div class="guest-info">
+    <div class="guest-name">Mandane, Vince</div>
+    
+    <span class="table-pill">Table 4</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="91" data-table="table8" data-search="mangampo, julia mae julia, joy table 8">
+  <div class="guest-info">
+    <div class="guest-name">Mangampo, Julia Mae</div>
+    <div class="guest-nicknames">AKA: Julia, Joy</div>
+    <span class="table-pill">Table 8</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="92" data-table="table7" data-search="mangapit, elden table 7">
+  <div class="guest-info">
+    <div class="guest-name">Mangapit, Elden</div>
+    
+    <span class="table-pill">Table 7</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="93" data-table="table7" data-search="mangapit, gloria glo table 7">
+  <div class="guest-info">
+    <div class="guest-name">Mangapit, Gloria</div>
+    <div class="guest-nicknames">AKA: Glo</div>
+    <span class="table-pill">Table 7</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="94" data-table="table7" data-search="mangapit, rachel raquel, kel, table 7">
+  <div class="guest-info">
+    <div class="guest-name">Mangapit, Rachel</div>
+    <div class="guest-nicknames">AKA: Raquel, Kel,</div>
+    <span class="table-pill">Table 7</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="95" data-table="table5" data-search="masbate, aireen table 5">
+  <div class="guest-info">
+    <div class="guest-name">Masbate, Aireen</div>
+    
+    <span class="table-pill">Table 5</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="96" data-table="table5" data-search="maso, cherry table 5">
+  <div class="guest-info">
+    <div class="guest-name">Maso, Cherry</div>
+    
+    <span class="table-pill">Table 5</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="97" data-table="table5" data-search="maso, leonor table 5">
+  <div class="guest-info">
+    <div class="guest-name">Maso, Leonor</div>
+    
+    <span class="table-pill">Table 5</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="98" data-table="table6" data-search="mirabete, candy table 6">
+  <div class="guest-info">
+    <div class="guest-name">Mirabete, Candy</div>
+    
+    <span class="table-pill">Table 6</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="99" data-table="table6" data-search="mirabete, daniel table 6">
+  <div class="guest-info">
+    <div class="guest-name">Mirabete, Daniel</div>
+    
+    <span class="table-pill">Table 6</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="100" data-table="table6" data-search="mirabete, micaiah micaya table 6">
+  <div class="guest-info">
+    <div class="guest-name">Mirabete, Micaiah</div>
+    <div class="guest-nicknames">AKA: Micaya</div>
+    <span class="table-pill">Table 6</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="101" data-table="table2" data-search="miranda, abner table 2">
+  <div class="guest-info">
+    <div class="guest-name">Miranda, Abner</div>
+    
+    <span class="table-pill">Table 2</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="102" data-table="table1" data-search="miranda, alwin table 1">
+  <div class="guest-info">
+    <div class="guest-name">Miranda, Alwin</div>
+    
+    <span class="table-pill">Table 1</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="103" data-table="head" data-search="miranda, bryan couple / head table">
+  <div class="guest-info">
+    <div class="guest-name">Miranda, Bryan</div>
+    
+    <span class="table-pill head-table">Couple / Head Table</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="104" data-table="table7" data-search="miranda, choi table 7">
+  <div class="guest-info">
+    <div class="guest-name">Miranda, Choi</div>
+    
+    <span class="table-pill">Table 7</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="105" data-table="table9" data-search="miranda, delia table 9">
+  <div class="guest-info">
+    <div class="guest-name">Miranda, Delia</div>
+    
+    <span class="table-pill">Table 9</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="106" data-table="table3" data-search="miranda, donnabhel table 3">
+  <div class="guest-info">
+    <div class="guest-name">Miranda, Donnabhel</div>
+    
+    <span class="table-pill">Table 3</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="107" data-table="table1" data-search="miranda, jael table 1">
+  <div class="guest-info">
+    <div class="guest-name">Miranda, Jael</div>
+    
+    <span class="table-pill">Table 1</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="108" data-table="table1" data-search="miranda, louie table 1">
+  <div class="guest-info">
+    <div class="guest-name">Miranda, Louie</div>
+    
+    <span class="table-pill">Table 1</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="109" data-table="table2" data-search="miranda, luz table 2">
+  <div class="guest-info">
+    <div class="guest-name">Miranda, Luz</div>
+    
+    <span class="table-pill">Table 2</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="110" data-table="table7" data-search="miranda, nehemias nemi table 7">
+  <div class="guest-info">
+    <div class="guest-name">Miranda, Nehemias</div>
+    <div class="guest-nicknames">AKA: Nemi</div>
+    <span class="table-pill">Table 7</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="111" data-table="table1" data-search="miranda, sheila table 1">
+  <div class="guest-info">
+    <div class="guest-name">Miranda, Sheila</div>
+    
+    <span class="table-pill">Table 1</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="112" data-table="table1" data-search="miranda, weng table 1">
+  <div class="guest-info">
+    <div class="guest-name">Miranda, Weng</div>
+    
+    <span class="table-pill">Table 1</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="113" data-table="table12" data-search="nacor, reah table 12">
+  <div class="guest-info">
+    <div class="guest-name">Nacor, Reah</div>
+    
+    <span class="table-pill">Table 12</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="114" data-table="table1" data-search="napile, jedheiah table 1">
+  <div class="guest-info">
+    <div class="guest-name">Napile, Jedheiah</div>
+    
+    <span class="table-pill">Table 1</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="115" data-table="table1" data-search="napile, joel table 1">
+  <div class="guest-info">
+    <div class="guest-name">Napile, Joel</div>
+    
+    <span class="table-pill">Table 1</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="116" data-table="table11" data-search="orlanda, julie table 11">
+  <div class="guest-info">
+    <div class="guest-name">Orlanda, Julie</div>
+    
+    <span class="table-pill">Table 11</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="117" data-table="table11" data-search="orlanda, landz lands, lance table 11">
+  <div class="guest-info">
+    <div class="guest-name">Orlanda, Landz</div>
+    <div class="guest-nicknames">AKA: Lands, Lance</div>
+    <span class="table-pill">Table 11</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="118" data-table="table9" data-search="pamplona, emily table 9">
+  <div class="guest-info">
+    <div class="guest-name">Pamplona, Emily</div>
+    
+    <span class="table-pill">Table 9</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="119" data-table="table4" data-search="pamplona, esther table 4">
+  <div class="guest-info">
+    <div class="guest-name">Pamplona, Esther</div>
+    
+    <span class="table-pill">Table 4</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="120" data-table="table11" data-search="peña, bethilda dela table 11">
+  <div class="guest-info">
+    <div class="guest-name">Peña, Bethilda Dela</div>
+    
+    <span class="table-pill">Table 11</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="121" data-table="table11" data-search="peña, rodel dela table 11">
+  <div class="guest-info">
+    <div class="guest-name">Peña, Rodel Dela</div>
+    
+    <span class="table-pill">Table 11</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="122" data-table="table6" data-search="perdegon, maiden table 6">
+  <div class="guest-info">
+    <div class="guest-name">Perdegon, Maiden</div>
+    
+    <span class="table-pill">Table 6</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="123" data-table="table11" data-search="polo, april charm cha table 11">
+  <div class="guest-info">
+    <div class="guest-name">Polo, April Charm</div>
+    <div class="guest-nicknames">AKA: Cha</div>
+    <span class="table-pill">Table 11</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="124" data-table="table11" data-search="polo, ofelia ofel table 11">
+  <div class="guest-info">
+    <div class="guest-name">Polo, Ofelia</div>
+    <div class="guest-nicknames">AKA: Ofel</div>
+    <span class="table-pill">Table 11</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="125" data-table="table3" data-search="renievo, juselle irish table 3">
+  <div class="guest-info">
+    <div class="guest-name">Renievo, Juselle Irish</div>
+    
+    <span class="table-pill">Table 3</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="126" data-table="table4" data-search="ricafort, vacion table 4">
+  <div class="guest-info">
+    <div class="guest-name">Ricafort, Vacion</div>
+    
+    <span class="table-pill">Table 4</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="127" data-table="table14" data-search="ronatay, nashrel table 14">
+  <div class="guest-info">
+    <div class="guest-name">Ronatay, Nashrel</div>
+    
+    <span class="table-pill">Table 14</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="128" data-table="table2" data-search="saberon, angeles jr. jun table 2">
+  <div class="guest-info">
+    <div class="guest-name">Saberon, Angeles Jr.</div>
+    <div class="guest-nicknames">AKA: Jun</div>
+    <span class="table-pill">Table 2</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="129" data-table="table12" data-search="saberon, annibie table 12">
+  <div class="guest-info">
+    <div class="guest-name">Saberon, Annibie</div>
+    
+    <span class="table-pill">Table 12</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="130" data-table="table14" data-search="saberon, johnson table 14">
+  <div class="guest-info">
+    <div class="guest-name">Saberon, Johnson</div>
+    
+    <span class="table-pill">Table 14</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="131" data-table="table2" data-search="saberon, kaithly table 2">
+  <div class="guest-info">
+    <div class="guest-name">Saberon, Kaithly</div>
+    
+    <span class="table-pill">Table 2</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="132" data-table="table14" data-search="saberon, maricel table 14">
+  <div class="guest-info">
+    <div class="guest-name">Saberon, Maricel</div>
+    
+    <span class="table-pill">Table 14</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="133" data-table="table12" data-search="saberon, ron alex table 12">
+  <div class="guest-info">
+    <div class="guest-name">Saberon, Ron Alex</div>
+    
+    <span class="table-pill">Table 12</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="134" data-table="table3" data-search="suyo, adin joni adin table 3">
+  <div class="guest-info">
+    <div class="guest-name">Suyo, Adin Joni</div>
+    <div class="guest-nicknames">AKA: Adin</div>
+    <span class="table-pill">Table 3</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="135" data-table="table8" data-search="suyo, adnah edna, adna, ednah table 8">
+  <div class="guest-info">
+    <div class="guest-name">Suyo, Adnah</div>
+    <div class="guest-nicknames">AKA: Edna, Adna, Ednah</div>
+    <span class="table-pill">Table 8</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="136" data-table="table13" data-search="suyo, edith table 13">
+  <div class="guest-info">
+    <div class="guest-name">Suyo, Edith</div>
+    
+    <span class="table-pill">Table 13</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="137" data-table="table13" data-search="suyo, gerome jay table 13">
+  <div class="guest-info">
+    <div class="guest-name">Suyo, Gerome</div>
+    <div class="guest-nicknames">AKA: Jay</div>
+    <span class="table-pill">Table 13</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="138" data-table="table2" data-search="suyo, gideon doods table 2">
+  <div class="guest-info">
+    <div class="guest-name">Suyo, Gideon</div>
+    <div class="guest-nicknames">AKA: Doods</div>
+    <span class="table-pill">Table 2</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="139" data-table="table2" data-search="suyo, ma. lourdes bet table 2">
+  <div class="guest-info">
+    <div class="guest-name">Suyo, Ma. Lourdes</div>
+    <div class="guest-nicknames">AKA: Bet</div>
+    <span class="table-pill">Table 2</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+<div class="guest-card" data-idx="140" data-table="table7" data-search="vargas, jerrisa miranda table 7">
+  <div class="guest-info">
+    <div class="guest-name">Vargas, Jerrisa Miranda</div>
+    
+    <span class="table-pill">Table 7</span>
+  </div>
+  <label class="checkin-label">
+    <input type="checkbox" class="checkin-box" />
+    <span class="checkin-text">Check In</span>
+  </label>
+</div>
+    <div id="emptyState" class="empty-state">
+      No guest found matching "<strong id="emptyQuery"></strong>".<br><br>
+      Try searching by surname, first name, or nickname.
+    </div>
+  </div>
+
+  <script>
+    document.body.classList.remove("no-js");
+
+    const STORAGE_KEY = "bj_wedding_checked_in_v10";
+    let checkedInSet = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      if (Array.isArray(saved)) checkedInSet = new Set(saved);
+    } catch (e) {}
+
+    function saveCheckedIn() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...checkedInSet]));
+      } catch (e) {}
+    }
+
+    const searchInput = document.getElementById("searchInput");
+    const clearBtn = document.getElementById("clearBtn");
+    const tableFilter = document.getElementById("tableFilter");
+    const cards = Array.from(document.querySelectorAll(".guest-card"));
+    const countBadge = document.getElementById("countBadge");
+    const checkinSummary = document.getElementById("checkinSummary");
+    const emptyState = document.getElementById("emptyState");
+    const emptyQuery = document.getElementById("emptyQuery");
+
+    function normalizeText(str) {
+      return (str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function phoneticKey(str) {
+      let s = normalizeText(str);
+      s = s.replace(/ph/g, "f");
+      s = s.replace(/qu/g, "k");
+      s = s.replace(/c(?=[eiy])/g, "s");
+      s = s.replace(/c/g, "k");
+      s = s.replace(/z/g, "s");
+      s = s.replace(/v/g, "b");
+      s = s.replace(/y/g, "i");
+      s = s.replace(/h/g, "");
+      s = s.replace(/(.)\1+/g, "$1");
+      return s;
+    }
+
+    const cardRecords = cards.map(card => {
+      const idx = card.getAttribute("data-idx");
+      const tableSlug = card.getAttribute("data-table");
+      const rawSearch = card.getAttribute("data-search") || "";
+      const normSearch = normalizeText(rawSearch);
+      const phonSearch = phoneticKey(rawSearch);
+      const checkbox = card.querySelector(".checkin-box");
+      const labelText = card.querySelector(".checkin-text");
+
+      if (checkedInSet.has(idx)) {
+        checkbox.checked = true;
+        card.classList.add("checked-in");
+        labelText.textContent = "Arrived";
+      }
+
+      checkbox.addEventListener("change", () => {
+        if (checkbox.checked) {
+          checkedInSet.add(idx);
+          card.classList.add("checked-in");
+          labelText.textContent = "Arrived";
+        } else {
+          checkedInSet.delete(idx);
+          card.classList.remove("checked-in");
+          labelText.textContent = "Check In";
+        }
+        saveCheckedIn();
+        updateSummary();
+      });
+
+      return { card, idx, tableSlug, normSearch, phonSearch };
+    });
+
+    function updateSummary() {
+      checkinSummary.textContent = `Checked in: ${checkedInSet.size} / ${cardRecords.length}`;
+    }
+
+    function filterCards() {
+      const rawQ = searchInput.value;
+      const qNorm = normalizeText(rawQ);
+      const qPhon = phoneticKey(rawQ);
+      const isSearching = qNorm.length > 0;
+      const selectedTable = tableFilter.value;
+
+      document.body.classList.toggle("search-active", isSearching);
+      clearBtn.style.display = rawQ.length > 0 ? "flex" : "none";
+
+      const qTokens = isSearching ? qNorm.split(" ") : [];
+      const pTokens = qPhon.length >= 2 ? qPhon.split(" ") : [];
+
+      let visibleCount = 0;
+
+      for (const rec of cardRecords) {
+        const tableOk = selectedTable === "ALL" || rec.tableSlug === selectedTable;
+        let textOk = true;
+
+        if (isSearching) {
+          const directMatch = qTokens.every(tok => rec.normSearch.includes(tok));
+          const phonMatch = pTokens.length > 0 && pTokens.every(ptok => rec.phonSearch.includes(ptok));
+          textOk = directMatch || phonMatch;
+        }
+
+        if (tableOk && textOk) {
+          rec.card.classList.remove("hidden");
+          visibleCount++;
+        } else {
+          rec.card.classList.add("hidden");
+        }
+      }
+
+      countBadge.textContent = `${visibleCount} guest${visibleCount === 1 ? "" : "s"}`;
+      updateSummary();
+
+      if (visibleCount === 0) {
+        emptyQuery.textContent = rawQ;
+        emptyState.style.display = "block";
+      } else {
+        emptyState.style.display = "none";
+      }
+    }
+
+    searchInput.addEventListener("input", filterCards);
+    tableFilter.addEventListener("change", filterCards);
+
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      filterCards();
+      searchInput.focus();
+    });
+
+    updateSummary();
+  </script><script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js');
+    });
+  }
+</script>
+
+</body>
+</html>
